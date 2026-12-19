@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EasyDesk Premium unlock-code maker (for the owner)</title>
+<style>body{font-family:system-ui,Segoe UI,Arial,sans-serif;max-width:560px;margin:40px auto;padding:0 16px;color:#0f172a}input{width:100%;padding:10px;margin:6px 0 14px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}button{padding:10px 16px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer}#out{font:700 22px ui-monospace,monospace;letter-spacing:2px;margin-top:18px}</style></head>
+<body>
+<h1>Unlock-code maker</h1>
+<p>For the app owner only. When a customer pays and sends their <b>device code</b> (shown on their Premium page), make their unlock code here. Open this file on your own computer; nothing is sent anywhere.</p>
+<label>Secret phrase (same as <code>unlockSecret</code> in <code>docs/core/config.js</code>)</label>
+<input id="s" value="CHANGE-THIS-SECRET-PHRASE">
+<label>Customer's device code</label>
+<input id="d" placeholder="ABCD-EFGH">
+<button id="go">Make unlock code</button>
+<div id="out"></div>
+<script>
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+document.getElementById('go').onclick=async()=>{const s=document.getElementById('s').value,d=document.getElementById('d').value.trim().toUpperCase();if(!d)return;const c=(await sha(s+'|'+d)).slice(0,12).toUpperCase().replace(/(.{4})(?=.)/g,'$1-');document.getElementById('out').textContent=c};
+</script>
+</body></html>

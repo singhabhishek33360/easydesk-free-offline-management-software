@@ -1,0 +1,57 @@
+{
+  "name": "easydesk-desktop",
+  "productName": "EasyDesk Hotel",
+  "version": "1.0.0",
+  "description": "Free offline hotel management software for Windows",
+  "main": "main.js",
+  "author": "EasyDesk",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "copy-web": "node scripts/copy-web.js",
+    "start": "npm run copy-web && electron .",
+    "dist:hotel": "npm run copy-web && electron-builder --win nsis portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "io.easydesk.hotel",
+    "productName": "EasyDesk Hotel",
+    "copyright": "MIT License",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "web/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "EasyDesk Hotel",
+      "artifactName": "EasyDesk-Hotel-Setup.exe"
+    },
+    "portable": {
+      "artifactName": "EasyDesk-Hotel-Portable.exe"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/singhabhishek33360/easydesk-free-offline-management-software.git"
+  },
+  "homepage": "https://github.com/singhabhishek33360/easydesk-free-offline-management-software"
+}

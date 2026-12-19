@@ -1,0 +1,54 @@
+name: Build Windows .exe
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", "desktop/**", ".github/workflows/windows-exe.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  hotel:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install build tools
+        run: npm install --no-audit --no-fund
+      - name: Build EasyDesk Hotel (installer + portable .exe)
+        run: npm run dist:hotel
+        env:
+          EASYDESK_APP: hotel
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Keep the .exe files as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EasyDesk-Hotel-Windows
+          path: |
+            desktop/dist/EasyDesk-Hotel-Setup.exe
+            desktop/dist/EasyDesk-Hotel-Portable.exe
+          if-no-files-found: error
+      - name: Publish to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: hotel-v1.0.${{ github.run_number }}
+          name: EasyDesk Hotel 1.0.${{ github.run_number }} for Windows
+          make_latest: "true"
+          body: |
+            **EasyDesk Hotel for Windows** — free, offline hotel management software.
+
+            - `EasyDesk-Hotel-Setup.exe` — installer (adds Start menu and desktop shortcuts)
+            - `EasyDesk-Hotel-Portable.exe` — runs without installing (good for a USB stick)
+
+            The app is not code-signed yet, so Windows SmartScreen may say "Windows protected your PC". Click **More info → Run anyway**.
+            Your data stays on your computer and is backed up automatically to `Documents\EasyDesk Hotel Data` (you can choose another folder in the app).
+          files: |
+            desktop/dist/EasyDesk-Hotel-Setup.exe
+            desktop/dist/EasyDesk-Hotel-Portable.exe
